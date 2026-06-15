@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voter List Manager</title>
+
+<style>
+body{
+    margin:0;
+    padding:20px;
+    font-family:Arial,sans-serif;
+    background:#fff;
+    color:#000;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    overflow-x:auto;
+}
+
+th,td{
+    border:1px solid #000;
+    padding:8px;
+    text-align:center;
+}
+
+th{
+    background:#000;
+    color:#fff;
+}
+
+input[type=text]{
+    width:100%;
+    border:none;
+    outline:none;
+    padding:6px;
+    font-size:14px;
+    box-sizing:border-box;
+}
+
+input[type=checkbox]{
+    transform:scale(1.2);
+}
+
+button{
+    margin:10px 5px;
+    padding:10px 20px;
+    border:none;
+    background:#000;
+    color:#fff;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+@media(max-width:768px){
+
+body{
+    padding:10px;
+}
+
+table{
+    font-size:12px;
+}
+
+input[type=text]{
+    font-size:12px;
+    padding:4px;
+}
+
+button{
+    width:100%;
+}
+}
+</style>
+</head>
+
+<body>
+
+<h1>Voter List Manager</h1>
+
+<button onclick="addRow()">Add New Row</button>
+<button onclick="saveData()">Save Changes</button>
+
+<table id="voterTable">
+<thead>
+<tr>
+<th>Name</th>
+<th>House No.</th>
+<th>Voter ID</th>
+<th>Voter No.</th>
+<th>✓</th>
+<th>✗</th>
+<th>Dead</th>
+<th>Married</th>
+<th>Shifted</th>
+</tr>
+</thead>
+
+<tbody id="tableBody">
+</tbody>
+
+</table>
+
+<script>
+
+function addRow(data={}){
+
+const row=document.createElement("tr");
+
+row.innerHTML=`
+<td><input type="text" value="${data.name||''}"></td>
+<td><input type="text" value="${data.house||''}"></td>
+<td><input type="text" value="${data.voterid||''}"></td>
+<td><input type="text" value="${data.voterno||''}"></td>
+
+<td><input type="checkbox" ${data.tick?'checked':''}></td>
+
+<td><input type="checkbox" ${data.cross?'checked':''}></td>
+
+<td><input type="checkbox" ${data.dead?'checked':''}></td>
+
+<td><input type="checkbox" ${data.married?'checked':''}></td>
+
+<td><input type="checkbox" ${data.shifted?'checked':''}></td>
+`;
+
+document.getElementById("tableBody").appendChild(row);
+
+attachAutoSave();
+
+}
+
+function saveData(){
+
+const rows=document.querySelectorAll("#tableBody tr");
+
+const data=[];
+
+rows.forEach(row=>{
+
+const inputs=row.querySelectorAll("input");
+
+data.push({
+
+name:inputs[0].value,
+house:inputs[1].value,
+voterid:inputs[2].value,
+voterno:inputs[3].value,
+
+tick:inputs[4].checked,
+cross:inputs[5].checked,
+dead:inputs[6].checked,
+married:inputs[7].checked,
+shifted:inputs[8].checked
+
+});
+
+});
+
+localStorage.setItem("voterListData",JSON.stringify(data));
+
+alert("Changes Saved!");
+
+}
+
+function loadData(){
+
+const saved=localStorage.getItem("voterListData");
+
+if(saved){
+
+const data=JSON.parse(saved);
+
+data.forEach(d=>addRow(d));
+
+}else{
+
+for(let i=0;i<10;i++){
+addRow();
+}
+
+}
+
+}
+
+function attachAutoSave(){
+
+document.querySelectorAll("input").forEach(input=>{
+
+input.oninput=saveSilently;
+input.onchange=saveSilently;
+
+});
+
+}
+
+function saveSilently(){
+
+const rows=document.querySelectorAll("#tableBody tr");
+
+const data=[];
+
+rows.forEach(row=>{
+
+const inputs=row.querySelectorAll("input");
+
+data.push({
+
+name:inputs[0].value,
+house:inputs[1].value,
+voterid:inputs[2].value,
+voterno:inputs[3].value,
+
+tick:inputs[4].checked,
+cross:inputs[5].checked,
+dead:inputs[6].checked,
+married:inputs[7].checked,
+shifted:inputs[8].checked
+
+});
+
+});
+
+localStorage.setItem("voterListData",JSON.stringify(data));
+
+}
+
+loadData();
+
+</script>
+
+</body>
+</html>
